@@ -10,7 +10,7 @@ window.SITE_CONFIG = {
    * Leave empty ("") for testing: submissions stay in this browser only and
    * can be reviewed at admin.html.
    */
-  sheetEndpoint: "",
+  sheetEndpoint: "https://script.google.com/macros/s/AKfycbyy-h91h7ffFQL1pnnNYXfoc9NwiEyd90C1i3KUEvnVYtI6ptHXYtbwJSCVOcV8z9nojA/exec",
 
   /* Themes used to organize published responses. */
   themes: [
