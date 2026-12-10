@@ -5,6 +5,7 @@
   const CONFIG = window.SITE_CONFIG || { themes: [], prompts: [], sheetEndpoint: "" };
   const PENDING_KEY = "aics.pending";
   const LOCAL_PUBLISHED_KEY = "aics.published.local";
+  const DRAFT_KEY = "aics.draft";
   const CUSTOM = "__custom__";
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -217,6 +218,7 @@
   }
 
   function showStep(n) {
+    if (n >= 1 && n <= 3) saveDraft(n);
     $$(".flow__step", form).forEach((s) => (s.hidden = s.dataset.step !== String(n)));
     $$("[data-step-label]", form).forEach((s) => s.classList.toggle("is-current", s.dataset.stepLabel === String(n)));
     const first = $(`.flow__step[data-step="${n}"] input, .flow__step[data-step="${n}"] select, .flow__step[data-step="${n}"] textarea, .flow__step[data-step="${n}"] .btn`, form);
@@ -265,6 +267,68 @@
     };
   }
 
+  /* ───────── draft autosave ─────────
+     Everything typed in the form is kept in this browser until it's sent,
+     so closing the form (by accident or not) never loses a response. */
+  let currentStep = 1;
+
+  function saveDraft(step) {
+    if (step) currentStep = step;
+    const data = { step: currentStep, fields: {} };
+    Array.from(form.elements).forEach((f) => {
+      if (!f.name || f.name === "website") return;
+      if (f.type === "radio") { if (f.checked) data.fields[f.name] = f.value; }
+      else if (f.type === "checkbox") data.fields[f.name] = f.checked;
+      else data.fields[f.name] = f.value;
+    });
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch {}
+    updateOpenButton();
+  }
+
+  function loadDraft() {
+    try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { return null; }
+  }
+
+  function clearDraft() {
+    localStorage.removeItem(DRAFT_KEY);
+    currentStep = 1;
+    updateOpenButton();
+  }
+
+  function draftHasContent(d) {
+    if (!d || !d.fields) return false;
+    const f = d.fields;
+    return Boolean((f.response || "").trim() || (f.customPrompt || "").trim() || (f.name || "").trim() ||
+      (f.role || "").trim() || (f.email || "").trim() || Object.keys(f).some((k) => k.startsWith("rating-")));
+  }
+
+  function restoreDraft(d) {
+    const fields = d.fields || {};
+    Array.from(form.elements).forEach((f) => {
+      if (!f.name || !(f.name in fields)) return;
+      if (f.type === "radio") f.checked = fields[f.name] === f.value;
+      else if (f.type === "checkbox") f.checked = Boolean(fields[f.name]);
+      else f.value = fields[f.name];
+    });
+    if (!form.elements.prompt.value && form.elements.prompt.options.length) form.elements.prompt.selectedIndex = 0;
+  }
+
+  // Bring conditional fields, counters and star numbers in line with the current values.
+  function syncFormUI() {
+    $("#custom-prompt-field").hidden = form.elements.prompt.value !== CUSTOM;
+    $("#char-count").textContent = form.elements.response.value.length;
+    $("#name-field").hidden = form.elements.credit.value === "anonymous";
+    $$(".rating", form).forEach((fs) => {
+      const c = fs.querySelector("input:checked");
+      fs.querySelector(".rating__num").textContent = c ? `${c.value} / 5` : "– / 5";
+    });
+  }
+
+  function updateOpenButton() {
+    const b = $("#open-submit");
+    if (b) b.textContent = draftHasContent(loadDraft()) ? "Continue your submission →" : "Enter your submission here →";
+  }
+
   async function send(entry) {
     if (!CONFIG.sheetEndpoint) {
       const queue = readJSON(PENDING_KEY);
@@ -289,16 +353,30 @@
 
     $("#open-submit").addEventListener("click", () => {
       form.reset();
-      $("#custom-prompt-field").hidden = true;
-      $("#char-count").textContent = "0";
-      $$(".rating__num", form).forEach((n) => (n.textContent = "– / 5"));
+      const draft = loadDraft();
+      if (draft) restoreDraft(draft);
+      syncFormUI();
       [1, 2, 3].forEach((n) => setError(n));
-      showStep(1);
       modal.showModal();
+      showStep(draft && draft.step >= 1 && draft.step <= 3 ? draft.step : 1);
     });
 
     $$("[data-close]", form).forEach((b) => b.addEventListener("click", () => modal.close()));
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
+
+    // Only close on a real click on the backdrop: the press AND the release both have to land
+    // outside the form. Otherwise dragging to select text and letting go past the edge of the
+    // form would close it mid-writing.
+    let pressedOnBackdrop = false;
+    modal.addEventListener("pointerdown", (e) => (pressedOnBackdrop = e.target === modal));
+    modal.addEventListener("click", (e) => {
+      if (pressedOnBackdrop && e.target === modal) modal.close();
+      pressedOnBackdrop = false;
+    });
+
+    // Autosave on every keystroke / choice.
+    form.addEventListener("input", () => saveDraft());
+    form.addEventListener("change", () => saveDraft());
+    modal.addEventListener("close", () => { if (currentStep <= 3) saveDraft(); });
 
     form.elements.response.addEventListener("input", (e) => ($("#char-count").textContent = e.target.value.length));
 
@@ -327,6 +405,8 @@
       try {
         const { local } = await send(buildEntry());
         $("#local-note").hidden = !local;
+        clearDraft();
+        currentStep = 4;
         showStep(4);
       } catch (ex) {
         setError(3, "Something went wrong sending your response. Please try again in a moment.");
@@ -340,5 +420,6 @@
   renderThemeNav();
   renderFeed();
   wireFlow();
+  updateOpenButton();
   loadFromSheet();
 })();
