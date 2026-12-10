@@ -103,6 +103,7 @@
         theme,
         prompt: $('[name="prompt"]', card).value.trim(),
         points,
+        ratings: entry.ratings || {},
       };
       write(LOCAL_PUBLISHED_KEY, read(LOCAL_PUBLISHED_KEY).filter((r) => r.id !== approved.id).concat(approved));
       write(PENDING_KEY, read(PENDING_KEY).filter((e) => e.id !== entry.id));

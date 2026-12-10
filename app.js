@@ -104,12 +104,32 @@
     });
   }
 
+  const RATINGS = CONFIG.ratings || [];
+
+  // "✶✶✶✶✶ 3/5" — filled ✶ for the score, dimmed ✶ for the rest.
+  function stars(value) {
+    const wrap = el("span", { class: "stars", "aria-label": `${value} out of 5` });
+    for (let i = 1; i <= 5; i++) wrap.append(el("span", { class: i <= value ? "star is-on" : "star", "aria-hidden": "true", text: "✶" }));
+    return wrap;
+  }
+
+  function ratingSummary(ratings) {
+    if (!ratings) return null;
+    const rows = RATINGS.filter((q) => ratings[q.id] >= 1 && ratings[q.id] <= 5);
+    if (!rows.length) return null;
+    return el("dl", { class: "card__ratings" }, rows.flatMap((q) => [
+      el("dt", { text: q.short, title: q.question }),
+      el("dd", {}, [stars(ratings[q.id]), el("span", { class: "stars__num", text: `${ratings[q.id]}/5` })]),
+    ]));
+  }
+
   function card(r) {
     const meta = [r.credit || "Anonymous", r.role].filter(Boolean).join(", ");
     return el("article", { class: "card" }, [
       el("p", { class: "card__meta", text: `${meta}  ◦  ${formatDate(r.date)}` }),
       el("h3", { class: "card__question", text: `# ${r.prompt}` }),
       el("ul", { class: "card__points" }, (r.points || []).map((p) => el("li", { text: p }))),
+      ratingSummary(r.ratings),
       r._preview ? el("p", { class: "card__theme", text: "LOCAL PREVIEW — not live until data/responses.js is updated" }) : null,
     ]);
   }
@@ -164,6 +184,38 @@
     CONFIG.themes.forEach((t) => ts.append(el("option", { value: t.id, text: t.label })));
   }
 
+  function buildRatingInputs() {
+    const box = $("#ratings");
+    RATINGS.forEach((q) => {
+      const row = el("div", { class: "rating__stars" });
+      for (let i = 1; i <= 5; i++) {
+        row.append(el("label", { class: "rating__star", title: `${i} / 5` }, [
+          el("input", { type: "radio", name: `rating-${q.id}`, value: String(i) }),
+          el("span", { "aria-hidden": "true", text: "✶" }),
+          el("span", { class: "sr-only", text: `${i} out of 5` }),
+        ]));
+      }
+      const num = el("span", { class: "rating__num", text: "– / 5" });
+      row.append(num);
+      row.addEventListener("change", (e) => (num.textContent = `${e.target.value} / 5`));
+
+      box.append(el("fieldset", { class: "rating" }, [
+        el("legend", { class: "field__label", text: q.question }),
+        row,
+        el("div", { class: "rating__anchors" }, [el("span", { text: `1 — ${q.low}` }), el("span", { text: `${q.high} — 5` })]),
+      ]));
+    });
+  }
+
+  function readRatings() {
+    const out = {};
+    RATINGS.forEach((q) => {
+      const c = form.querySelector(`input[name="rating-${q.id}"]:checked`);
+      if (c) out[q.id] = Number(c.value);
+    });
+    return out;
+  }
+
   function showStep(n) {
     $$(".flow__step", form).forEach((s) => (s.hidden = s.dataset.step !== String(n)));
     $$("[data-step-label]", form).forEach((s) => s.classList.toggle("is-current", s.dataset.stepLabel === String(n)));
@@ -184,7 +236,12 @@
     return "";
   }
 
-  function validateStep2() {
+  function validateRatings() {
+    const missing = RATINGS.length - Object.keys(readRatings()).length;
+    return missing ? `Please rate ${missing === 1 ? "the last question" : `all ${RATINGS.length} questions`} (${missing} left).` : "";
+  }
+
+  function validateConsent() {
     const f = form.elements;
     if (f.credit.value !== "anonymous" && !f.name.value.trim()) return "Please add your name, or choose “Anonymous”.";
     if (!f.consentPublish.checked || !f.consentEdit.checked) return "Both consent boxes are needed to submit.";
@@ -203,6 +260,7 @@
       credit: { mode: f.credit.value, name: f.credit.value === "anonymous" ? "" : f.name.value.trim() },
       role: f.role.value.trim(),
       email: f.email.value.trim(),
+      ratings: readRatings(),
       consent: { publish: f.consentPublish.checked, proofread: f.consentEdit.checked },
     };
   }
@@ -227,12 +285,14 @@
 
   function wireFlow() {
     fillSelects();
+    buildRatingInputs();
 
     $("#open-submit").addEventListener("click", () => {
       form.reset();
       $("#custom-prompt-field").hidden = true;
       $("#char-count").textContent = "0";
-      setError(1); setError(2);
+      $$(".rating__num", form).forEach((n) => (n.textContent = "– / 5"));
+      [1, 2, 3].forEach((n) => setError(n));
       showStep(1);
       modal.showModal();
     });
@@ -246,17 +306,19 @@
       r.addEventListener("change", () => ($("#name-field").hidden = form.elements.credit.value === "anonymous"))
     );
 
-    $("[data-next]", form).addEventListener("click", () => {
-      const err = validateStep1();
-      setError(1, err);
-      if (!err) showStep(2);
-    });
-    $("[data-back]", form).addEventListener("click", () => showStep(1));
+    const validators = { 1: validateStep1, 2: validateRatings };
+    $$("[data-next]", form).forEach((b) => b.addEventListener("click", () => {
+      const step = Number(b.dataset.next);
+      const err = validators[step]();
+      setError(step, err);
+      if (!err) showStep(step + 1);
+    }));
+    $$("[data-back]", form).forEach((b) => b.addEventListener("click", () => showStep(Number(b.dataset.back))));
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const err = validateStep2();
-      setError(2, err);
+      const err = validateConsent();
+      setError(3, err);
       if (err) return;
 
       const btn = $("#submit-btn");
@@ -265,9 +327,9 @@
       try {
         const { local } = await send(buildEntry());
         $("#local-note").hidden = !local;
-        showStep(3);
+        showStep(4);
       } catch (ex) {
-        setError(2, "Something went wrong sending your response. Please try again in a moment.");
+        setError(3, "Something went wrong sending your response. Please try again in a moment.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Send for review →";

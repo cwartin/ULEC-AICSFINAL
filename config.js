@@ -22,6 +22,22 @@ window.SITE_CONFIG = {
     { id: "future",     label: "The future" },
   ],
 
+  /* 1–5 rating questions, answered with ✶ in the submission form. */
+  ratings: [
+    { id: "workflow", short: "AI changed my workflow",
+      question: "On a scale of 1–5, how much has AI changed your design workflow?",
+      low: "Not at all", high: "Completely" },
+    { id: "comfort", short: "Comfort using AI",
+      question: "On a scale of 1–5, how comfortable are you using AI in your creative process?",
+      low: "Not comfortable", high: "Very comfortable" },
+    { id: "concern", short: "Concern for skill value",
+      question: "On a scale of 1–5, how concerned are you about AI reducing the value of design skills?",
+      low: "Not concerned", high: "Very concerned" },
+    { id: "judgment", short: "Importance of human judgment",
+      question: "On a scale of 1–5, how important is human judgment in your current design process?",
+      low: "Not important", high: "Essential" },
+  ],
+
   /* Questions contributors can respond to. */
   prompts: [
     "Have you ever used AI on a design project and felt unsure whether the final result still felt like “yours”?",

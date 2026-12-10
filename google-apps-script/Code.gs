@@ -15,6 +15,9 @@
  *     Deploy, then copy the Web app URL (ends in /exec).
  *  5. Paste that URL into config.js → sheetEndpoint.
  *
+ * UPDATING from an earlier version: paste this file over the old one, Save,
+ * run `setup` once (adds the new rating column headers), then redeploy as below.
+ *
  * If you edit this script later: Deploy → Manage deployments → ✎ → Version:
  * "New version" → Deploy (the URL stays the same).
  *
@@ -30,7 +33,10 @@ const HEADERS = [
   "ID", "Submitted", "Status", "Theme", "Credit", "Role", "Prompt", "Response",
   "Email (private)", "Credit choice", "Name given", "Suggested theme",
   "Consent: publish", "Consent: proofread", "Original response",
+  // 1–5 ratings (added later — kept at the end so existing columns don't move)
+  "Rating: workflow", "Rating: comfort", "Rating: concern", "Rating: judgment",
 ];
+const RATING_IDS = ["workflow", "comfort", "concern", "judgment"];
 const COL = Object.fromEntries(HEADERS.map((h, i) => [h, i]));
 const STATUSES = ["pending", "approved", "rejected"];
 
@@ -82,6 +88,10 @@ function doPost(e) {
     row[COL["Consent: publish"]] = consentPublish;
     row[COL["Consent: proofread"]] = consentProofread;
     row[COL["Original response"]] = response;
+    RATING_IDS.forEach((id) => {
+      const v = Number(d.ratings && d.ratings[id]);
+      row[COL["Rating: " + id]] = Number.isInteger(v) && v >= 1 && v <= 5 ? v : "";
+    });
 
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
@@ -110,6 +120,11 @@ function doGet(e) {
       theme: String(r[COL["Theme"]] || "").trim(),
       prompt: String(r[COL["Prompt"]] || ""),
       points: String(r[COL["Response"]] || "").split(/\n+/).map((s) => s.trim()).filter(Boolean),
+      ratings: RATING_IDS.reduce((acc, id) => {
+        const v = Number(r[COL["Rating: " + id]]);
+        if (v >= 1 && v <= 5) acc[id] = Math.round(v);
+        return acc;
+      }, {}),
     }));
 
   return json({ ok: true, responses: published });

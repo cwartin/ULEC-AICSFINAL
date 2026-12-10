@@ -65,8 +65,9 @@
       <div class="flow__top">
         <p class="flow__steps" aria-hidden="true">
           <span data-step-label="1">01 Write</span> ◦
-          <span data-step-label="2">02 Consent &amp; credit</span> ◦
-          <span data-step-label="3">03 Sent for review</span>
+          <span data-step-label="2">02 Rate</span> ◦
+          <span data-step-label="3">03 Consent &amp; credit</span> ◦
+          <span data-step-label="4">04 Sent for review</span>
         </p>
         <button type="button" class="flow__close" data-close aria-label="Close">×</button>
       </div>
@@ -100,12 +101,25 @@
         <p class="flow__error" data-error="1" hidden></p>
         <div class="flow__actions">
           <span></span>
-          <button type="button" class="btn" data-next>Next →</button>
+          <button type="button" class="btn" data-next="1">Next →</button>
         </div>
       </fieldset>
 
-      <!-- Step 2 — consent & credit -->
+      <!-- Step 2 — ratings (questions come from config.js) -->
       <fieldset class="flow__step" data-step="2" hidden>
+        <legend class="flow__legend">✶ A few quick ratings</legend>
+        <p class="flow__copy flow__copy--muted">Tap a ✶ for each question — 1 is the least, 5 the most.</p>
+        <div id="ratings"></div>
+
+        <p class="flow__error" data-error="2" hidden></p>
+        <div class="flow__actions">
+          <button type="button" class="btn btn--ghost" data-back="1">← Back</button>
+          <button type="button" class="btn" data-next="2">Next →</button>
+        </div>
+      </fieldset>
+
+      <!-- Step 3 — consent & credit -->
+      <fieldset class="flow__step" data-step="3" hidden>
         <legend class="flow__legend">✶ Consent &amp; credit</legend>
 
         <div class="field">
@@ -138,15 +152,15 @@
         <!-- Spam trap: hidden from people, bots tend to fill it in -->
         <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
 
-        <p class="flow__error" data-error="2" hidden></p>
+        <p class="flow__error" data-error="3" hidden></p>
         <div class="flow__actions">
-          <button type="button" class="btn btn--ghost" data-back>← Back</button>
+          <button type="button" class="btn btn--ghost" data-back="2">← Back</button>
           <button type="submit" class="btn" id="submit-btn">Send for review →</button>
         </div>
       </fieldset>
 
-      <!-- Step 3 — confirmation -->
-      <section class="flow__step" data-step="3" hidden>
+      <!-- Step 4 — confirmation -->
+      <section class="flow__step" data-step="4" hidden>
         <h3 class="flow__legend">✶ Thank you.</h3>
         <p class="flow__copy">Your response is in the review queue. It will be read and proofread by a person before it appears here, filed under its theme. Not every response is published.</p>
         <p class="flow__copy flow__copy--muted" id="local-note" hidden>(Testing mode: no submission endpoint is configured, so this was saved in this browser only. Open <a href="admin.html">admin.html</a> to review it.)</p>

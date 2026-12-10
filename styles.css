@@ -307,6 +307,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   letter-spacing: -0.9px;
 }
 .flow__copy { font-size: 20px; line-height: 27px; max-width: 609px; }
+.flow__legend + .flow__copy { margin-top: 0; }
+.flow__legend { float: left; width: 100%; }      /* stops the <legend> adding extra space in fieldsets */
+.flow__legend + * { clear: both; }
 .flow__copy--muted { color: var(--fg-dim); font-size: 17px; }
 
 .field { display: block; margin-bottom: 22px; }
@@ -336,6 +339,43 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .choice { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; font-size: 19px; line-height: 25px; cursor: pointer; }
 .choice input { accent-color: var(--fg); transform: translateY(2px); flex: none; }
 
+/* ✶ ratings — form */
+.rating { border: 0; padding: 0; margin: 0 0 26px; min-width: 0; }
+.rating .field__label { padding: 0; }
+.rating__stars { display: flex; align-items: center; gap: 4px; }
+.rating__star { position: relative; cursor: pointer; font-size: 38px; line-height: 1; padding: 2px 4px; color: var(--fg); opacity: 0.25; transition: opacity 0.12s, transform 0.12s; }
+.rating__star input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.rating__star:has(input:focus-visible) { outline: 2px dashed var(--fg); outline-offset: 2px; }
+/* fill up to the checked star… */
+.rating__stars:has(input:checked) .rating__star { opacity: 1; }
+.rating__star:has(input:checked) ~ .rating__star { opacity: 0.25; }
+/* …and preview up to the hovered one */
+.rating__stars:hover .rating__star { opacity: 1; }
+.rating__stars:hover .rating__star:hover ~ .rating__star { opacity: 0.25; }
+.rating__star:hover { transform: scale(1.12); }
+.rating__num { margin-left: 12px; font-family: var(--pixel); font-size: 20px; opacity: 1; }
+.rating__anchors { display: flex; justify-content: space-between; gap: 16px; max-width: 360px; margin-top: 4px; font-size: 15px; color: var(--fg-dim); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ✶ ratings — cards */
+.card__ratings {
+  display: grid;
+  grid-template-columns: max-content auto;
+  gap: 4px 18px;
+  margin: 22px 0 0 46px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--fg-dim);
+  max-width: 671px;
+  font-size: 18px;
+  line-height: 24px;
+}
+.card__ratings dt { font-weight: 300; }
+.card__ratings dd { margin: 0; display: flex; align-items: center; gap: 10px; }
+.stars { letter-spacing: 4px; font-size: 22px; line-height: 1; }
+.star { opacity: 0.25; }
+.star.is-on { opacity: 1; }
+.stars__num { font-family: var(--pixel); font-size: 17px; }
+
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .flow__error { margin: 0 0 16px; font-size: 18px; border-left: 4px solid var(--fg); padding-left: 10px; }
 .flow__actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -356,6 +396,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .card__points { padding-left: 30px; font-size: 18px; line-height: 24px; }
   .card__meta, .card__question { font-size: 20px; line-height: 24px; }
   .card { padding: 12px 14px 20px; }
+  .card__ratings { margin-left: 0; grid-template-columns: 1fr; gap: 0; }
+  .card__ratings dd { margin-bottom: 8px; }
   .panel__footer { position: sticky; bottom: 0; background: var(--bg); }
 }
 
