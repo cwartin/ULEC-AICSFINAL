@@ -38,6 +38,7 @@ body {
   color: var(--fg);
   font-family: var(--serif);
   font-weight: 300;
+  letter-spacing: -0.03em;   /* Figma's −3% tracking, the default for all text */
   -webkit-font-smoothing: antialiased;
 }
 ::selection { background: var(--fg); color: var(--bg); }
@@ -215,7 +216,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-weight: 800;
   font-size: 18px;
   line-height: 27px;
-  letter-spacing: 4px;
+  letter-spacing: -0.03em;   /* same −3% tracking as all other PP Kyoto text */
   text-transform: uppercase;
 }
 
