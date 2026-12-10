@@ -78,16 +78,26 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ─────────────────────────────────────────────
    Left column
    ───────────────────────────────────────────── */
-.topbar { display: flex; align-items: flex-start; gap: 12px 36px; white-space: nowrap; }
+.topbar {
+  /* "[ULEC AICS FINAL]" + "About the Creator." always share one line:
+     24px when there's room (as in Figma), shrinking with the column when there isn't.
+     17.33 = combined width of both labels per 1px of font size; 24px = allowed overhang into the padding. */
+  --topbar-gap: clamp(16px, 8cqi, 36px);
+  --topbar-size: min(24px, calc((100cqi + 24px - var(--topbar-gap)) / 17.33));
+  display: flex;
+  align-items: flex-start;
+  gap: var(--topbar-gap);
+  white-space: nowrap;
+}
 
 .creator-link {
   display: inline-block;
-  padding: 0 7px;
+  padding: 0 0.29em;
   border: 1px solid var(--fg);
   font-family: var(--pixel);
-  font-size: 24px;
-  line-height: 31px;
-  letter-spacing: -1.44px;
+  font-size: var(--topbar-size);
+  line-height: 1.29;
+  letter-spacing: -0.06em;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -95,9 +105,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .eyebrow {
   margin: 0 0 0 6px;
-  font-size: 24px;
-  line-height: 27px;
-  letter-spacing: -0.72px;
+  font-size: var(--topbar-size, 24px);
+  line-height: 1.125;
+  letter-spacing: -0.03em;
 }
 
 .title {
@@ -404,7 +414,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .layout { display: block; height: auto; overflow: visible; }
   .col { height: auto; }
   .col--left { overflow: visible; padding-bottom: 40px; }
-  .topbar { flex-wrap: wrap; }
+  .topbar { --topbar-size: min(24px, calc((100cqi - var(--topbar-gap)) / 17.33)); }  /* no overhang: less padding on phones */
   .col--right { padding: 0 var(--frame) var(--frame); }
   .title { max-width: 100%; font-size: min(100px, 21cqi); }
   .panel { max-width: none; }
