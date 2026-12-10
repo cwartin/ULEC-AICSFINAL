@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>[ULEC AICS FINAL] — Are we designers for the future?</title>
+  <meta name="description" content="An open-contribution, curated archive of designers' perspectives on how AI is changing creative practice." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Fallbacks only; the real faces (PP Kyoto, Geist Pixel) load from /fonts — see styles.css -->
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="layout">
+
+    <!-- ───────── LEFT COLUMN (scrolls on its own) ───────── -->
+    <aside class="col col--left" aria-label="About this project">
+      <p class="eyebrow">[ULEC AICS FINAL]</p>
+
+      <h1 class="title">Are we designers for the future?</h1>
+
+      <p class="ornament" aria-hidden="true">+ + +</p>
+
+      <section class="preface">
+        <h2 class="preface__heading">PREFACE:</h2>
+        <div class="preface__body">
+          <p>AI is changing how graphic designers work, but not always in the same way. For some, it makes certain tasks faster or more accessible. For others, it raises questions about authorship, skill, labor, and what it means to be a designer.</p>
+          <p>This platform collects different perspectives from designers about how AI is affecting their creative practice. Rather than trying to decide whether AI is simply “good” or “bad,” the goal is to document the different ways designers are experiencing and responding to this shift. Contributors are invited to share their own experiences, disagreements, and uncertainties.</p>
+        </div>
+      </section>
+
+      <section class="process">
+        <h2 class="process__heading">HOW IT WORKS:</h2>
+        <ol class="process__list">
+          <li><span>01</span> Submit a response to a prompt.</li>
+          <li><span>02</span> Choose how you’d like to be credited.</li>
+          <li><span>03</span> Every response is read and proofread by a human before it goes up.</li>
+          <li><span>04</span> Published responses are organized by theme.</li>
+        </ol>
+      </section>
+    </aside>
+
+    <!-- ───────── RIGHT COLUMN (scrolls on its own) ───────── -->
+    <main class="col col--right">
+      <div class="panel">
+        <header class="panel__header">
+          <h2 class="panel__title"><span aria-hidden="true">✶</span>&nbsp; Write your lingering thoughts here...</h2>
+          <img class="panel__rule" src="assets/divider-line.svg" width="809" height="2" alt="" />
+          <nav class="themes" aria-label="Filter responses by theme" id="theme-nav"></nav>
+        </header>
+
+        <div class="feed" id="feed" aria-live="polite"></div>
+
+        <footer class="panel__footer">
+          <button type="button" class="btn" id="open-submit">Enter your submission here →</button>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- ───────── SUBMISSION FLOW ───────── -->
+  <dialog class="modal" id="submit-modal" aria-labelledby="modal-title">
+    <form class="flow" id="submit-form" novalidate>
+      <div class="flow__top">
+        <p class="flow__steps" aria-hidden="true">
+          <span data-step-label="1">01 Write</span> ◦
+          <span data-step-label="2">02 Consent &amp; credit</span> ◦
+          <span data-step-label="3">03 Sent for review</span>
+        </p>
+        <button type="button" class="flow__close" data-close aria-label="Close">×</button>
+      </div>
+      <img class="panel__rule" src="assets/divider-line.svg" width="809" height="2" alt="" />
+
+      <!-- Step 1 — write -->
+      <fieldset class="flow__step" data-step="1">
+        <legend class="flow__legend" id="modal-title">✶ Write your lingering thoughts</legend>
+
+        <label class="field">
+          <span class="field__label">Which question are you responding to?</span>
+          <select name="prompt" id="prompt-select" required></select>
+        </label>
+
+        <label class="field" id="custom-prompt-field" hidden>
+          <span class="field__label">Your own question</span>
+          <input type="text" name="customPrompt" maxlength="200" placeholder="# Ask something…" />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Your response</span>
+          <textarea name="response" rows="8" maxlength="3000" required placeholder="Start a new line for each separate thought."></textarea>
+          <span class="field__hint"><span id="char-count">0</span> / 3000 — each new line becomes its own point.</span>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Which theme does this feel closest to? (the curator may adjust)</span>
+          <select name="theme" id="theme-select"></select>
+        </label>
+
+        <p class="flow__error" data-error="1" hidden></p>
+        <div class="flow__actions">
+          <span></span>
+          <button type="button" class="btn" data-next>Next →</button>
+        </div>
+      </fieldset>
+
+      <!-- Step 2 — consent & credit -->
+      <fieldset class="flow__step" data-step="2" hidden>
+        <legend class="flow__legend">✶ Consent &amp; credit</legend>
+
+        <div class="field">
+          <span class="field__label">How should your response be credited?</span>
+          <label class="choice"><input type="radio" name="credit" value="name" checked /> Full name</label>
+          <label class="choice"><input type="radio" name="credit" value="initials" /> Initials only</label>
+          <label class="choice"><input type="radio" name="credit" value="anonymous" /> Anonymous</label>
+        </div>
+
+        <label class="field" id="name-field">
+          <span class="field__label">Name</span>
+          <input type="text" name="name" maxlength="80" autocomplete="name" />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Role / practice (optional — e.g. “student”, “freelance type designer”)</span>
+          <input type="text" name="role" maxlength="80" />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Email (optional, never published — only used if the curator has a question)</span>
+          <input type="email" name="email" maxlength="120" autocomplete="email" />
+        </label>
+
+        <div class="field">
+          <label class="choice"><input type="checkbox" name="consentPublish" required /> I give permission for this response to be published on this site.</label>
+          <label class="choice"><input type="checkbox" name="consentEdit" required /> I understand it will be reviewed by a human first, and may be lightly proofread (spelling, clarity) without changing its meaning — or not published.</label>
+        </div>
+
+        <!-- Spam trap: hidden from people, bots tend to fill it in -->
+        <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+
+        <p class="flow__error" data-error="2" hidden></p>
+        <div class="flow__actions">
+          <button type="button" class="btn btn--ghost" data-back>← Back</button>
+          <button type="submit" class="btn" id="submit-btn">Send for review →</button>
+        </div>
+      </fieldset>
+
+      <!-- Step 3 — confirmation -->
+      <section class="flow__step" data-step="3" hidden>
+        <h3 class="flow__legend">✶ Thank you.</h3>
+        <p class="flow__copy">Your response is in the review queue. It will be read and proofread by a person before it appears here, filed under its theme. Not every response is published.</p>
+        <p class="flow__copy flow__copy--muted" id="local-note" hidden>(Testing mode: no submission endpoint is configured, so this was saved in this browser only. Open <a href="admin.html">admin.html</a> to review it.)</p>
+        <div class="flow__actions">
+          <span></span>
+          <button type="button" class="btn" data-close>Back to responses →</button>
+        </div>
+      </section>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="data/responses.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

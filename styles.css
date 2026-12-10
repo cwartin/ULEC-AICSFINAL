@@ -1,0 +1,365 @@
+/* ─────────────────────────────────────────────
+   Fonts
+   The design uses PP Kyoto (Pangram Pangram) and Geist Pixel (Vercel).
+   Drop the licensed .woff2 files into /fonts with the names below.
+   Until then, Newsreader / VT323 from Google Fonts are used as fallbacks.
+   ───────────────────────────────────────────── */
+@font-face { font-family: "PP Kyoto"; font-weight: 200; font-display: swap;
+  src: local("PP Kyoto Thin"), url("fonts/PPKyoto-Thin.woff2") format("woff2"); }
+@font-face { font-family: "PP Kyoto"; font-weight: 300; font-display: swap;
+  src: local("PP Kyoto Light"), url("fonts/PPKyoto-Light.woff2") format("woff2"); }
+@font-face { font-family: "PP Kyoto"; font-weight: 500; font-display: swap;
+  src: local("PP Kyoto Medium"), url("fonts/PPKyoto-Medium.woff2") format("woff2"); }
+@font-face { font-family: "PP Kyoto"; font-weight: 800; font-display: swap;
+  src: local("PP Kyoto Extrabold"), url("fonts/PPKyoto-Extrabold.woff2") format("woff2"); }
+@font-face { font-family: "Geist Pixel"; font-weight: 400; font-display: swap;
+  src: local("Geist Pixel"), local("GeistPixel-Regular"), url("fonts/GeistPixel-Regular.woff2") format("woff2"); }
+
+/* ─────────────────────────────────────────────
+   Tokens (from Figma)
+   ───────────────────────────────────────────── */
+:root {
+  --bg: #1e1e1e;
+  --fg: #76ffb4;
+  --fg-dim: rgba(118, 255, 180, 0.55);
+  --stroke: 2px;
+
+  --serif: "PP Kyoto", "Newsreader", Georgia, serif;
+  --pixel: "Geist Pixel", "VT323", ui-monospace, monospace;
+
+  --gutter: 66px;      /* left column inset */
+  --frame: 67px;       /* right panel top / right inset */
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--serif);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--fg); color: var(--bg); }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Thin green scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--fg) transparent; }
+*::-webkit-scrollbar { width: 6px; }
+*::-webkit-scrollbar-thumb { background: var(--fg); }
+
+/* ─────────────────────────────────────────────
+   Two independently scrolling columns
+   ───────────────────────────────────────────── */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(380px, 563fr) 877fr; /* 563 / 877 of the 1440 frame */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.col { height: 100%; min-height: 0; }
+
+.col--left {
+  container-type: inline-size;   /* lets the title scale with this column */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 53px var(--gutter) 80px;
+}
+
+.col--right {
+  padding: var(--frame) var(--frame) var(--frame) 0;
+  display: flex;
+  min-width: 0;
+}
+
+/* ─────────────────────────────────────────────
+   Left column
+   ───────────────────────────────────────────── */
+.eyebrow {
+  margin: 0 0 0 6px;
+  font-size: 24px;
+  line-height: 27px;
+  letter-spacing: -0.72px;
+}
+
+.title {
+  margin: 42px 0 0;
+  max-width: 460px;   /* 431px in Figma; widened so "designers" fits on one line */
+  font-family: var(--pixel);
+  font-weight: 400;
+  font-size: min(100px, 23.5cqi);  /* 100px at the 1440 design width, shrinks with the column */
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: justify;
+  overflow-wrap: normal;
+}
+
+.ornament {
+  max-width: 460px;
+  margin: 27px 0 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 27px;
+  letter-spacing: 10.32px;
+}
+
+.preface { max-width: 352px; margin-top: 51px; }
+.preface__heading,
+.process__heading {
+  margin: 0 0 40px;
+  font-weight: 300;
+  font-size: 48px;
+  line-height: 27px;
+  letter-spacing: -1.44px;
+}
+.preface__body p {
+  margin: 0 0 27px;
+  font-size: 20px;
+  line-height: 27px;
+  letter-spacing: -0.6px;
+}
+
+.process { max-width: 352px; margin-top: 80px; }
+.process__heading { line-height: 1; margin-bottom: 28px; }
+.process__list { list-style: none; margin: 0; padding: 0; }
+.process__list li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  font-size: 20px;
+  line-height: 27px;
+  letter-spacing: -0.6px;
+  margin-bottom: 14px;
+}
+.process__list span { font-family: var(--pixel); }
+
+/* ─────────────────────────────────────────────
+   Right panel
+   ───────────────────────────────────────────── */
+.panel {
+  flex: 1;
+  min-width: 0;
+  max-width: 810px;
+  display: flex;
+  flex-direction: column;
+  border: var(--stroke) solid var(--fg);
+}
+
+.panel__header { flex: none; }
+.panel__title {
+  margin: 0;
+  padding: 14px 9px 12px;
+  font-weight: 300;
+  font-size: 30px;
+  line-height: 27px;
+  letter-spacing: -0.9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel__rule {
+  display: block;
+  width: 100%;        /* stretches the 809×2 line across the panel */
+  height: 2px;
+}
+
+/* Theme filter */
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 18px 0;
+}
+.chip {
+  border: var(--stroke) solid var(--fg);
+  background: transparent;
+  padding: 4px 10px 3px;
+  font-size: 18px;
+  line-height: 22px;
+  letter-spacing: -0.54px;
+  cursor: pointer;
+}
+.chip:hover { background: rgba(118, 255, 180, 0.1); }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.chip__count { font-family: var(--pixel); font-size: 15px; margin-left: 4px; }
+
+/* Feed — scrolls inside the frame */
+.feed {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 18px 24px;
+}
+
+.theme-group + .theme-group { margin-top: 36px; }
+.theme-group__heading {
+  margin: 0 0 14px 4px;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 27px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.card {
+  border: var(--stroke) solid var(--fg);
+  padding: 13px 21px 28px;
+  min-height: 200px;
+}
+.card + .card { margin-top: 18px; }
+
+.card__meta {
+  margin: 0;
+  font-weight: 200;
+  font-size: 25px;
+  line-height: 27px;
+  letter-spacing: -0.75px;
+}
+.card__question {
+  margin: 12px 0 0;
+  max-width: 609px;
+  font-weight: 500;
+  font-size: 25px;
+  line-height: 27px;
+  letter-spacing: -0.75px;
+}
+.card__points {
+  margin: 18px 0 0;
+  padding-left: 76px;   /* 46px inset + 30px bullet margin */
+  max-width: 717px;
+  list-style: disc;
+  font-family: var(--pixel);
+  font-size: 20px;
+  line-height: 27px;
+  letter-spacing: -0.6px;
+}
+.card__points li + li { margin-top: 10px; }
+.card__theme {
+  margin: 18px 0 0;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--fg-dim);
+}
+
+.empty {
+  margin: 40px 4px;
+  font-size: 22px;
+  line-height: 27px;
+}
+
+.panel__footer { flex: none; padding: 12px 18px 15px; }
+
+/* ─────────────────────────────────────────────
+   Buttons
+   ───────────────────────────────────────────── */
+.btn {
+  display: inline-block;
+  min-height: 47px;
+  padding: 8px 12px 10px;
+  border: var(--stroke) solid var(--fg);
+  background: transparent;
+  font-weight: 300;
+  font-size: 24px;
+  line-height: 27px;
+  letter-spacing: -0.72px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover, .btn:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
+.btn:disabled { opacity: 0.5; cursor: progress; }
+.btn--ghost { border-color: transparent; }
+.btn--ghost:hover { border-color: var(--fg); }
+.btn--small { min-height: 0; font-size: 18px; padding: 4px 10px; }
+
+:focus-visible { outline: 2px dashed var(--fg); outline-offset: 3px; }
+
+/* ─────────────────────────────────────────────
+   Submission modal
+   ───────────────────────────────────────────── */
+.modal {
+  width: min(810px, calc(100vw - 32px));
+  max-height: calc(100dvh - 64px);
+  padding: 0;
+  border: var(--stroke) solid var(--fg);
+  background: var(--bg);
+  color: var(--fg);
+}
+.modal::backdrop { background: rgba(30, 30, 30, 0.85); }
+
+.flow__top { display: flex; align-items: center; justify-content: space-between; padding: 12px 9px 10px 14px; }
+.flow__steps { margin: 0; font-size: 18px; line-height: 27px; color: var(--fg-dim); }
+.flow__steps .is-current { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
+.flow__close {
+  border: 0; background: none; font-size: 34px; line-height: 1; cursor: pointer; padding: 0 6px;
+}
+
+.flow__step { border: 0; margin: 0; padding: 22px 24px 24px; min-width: 0; }
+.flow__legend {
+  padding: 0;
+  margin: 0 0 22px;
+  font-weight: 300;
+  font-size: 30px;
+  line-height: 32px;
+  letter-spacing: -0.9px;
+}
+.flow__copy { font-size: 20px; line-height: 27px; max-width: 609px; }
+.flow__copy--muted { color: var(--fg-dim); font-size: 17px; }
+
+.field { display: block; margin-bottom: 22px; }
+.field__label { display: block; margin-bottom: 8px; font-size: 20px; line-height: 24px; letter-spacing: -0.6px; }
+.field__hint { display: block; margin-top: 6px; font-size: 15px; color: var(--fg-dim); }
+
+.field input[type="text"],
+.field input[type="email"],
+.field select,
+.field textarea {
+  width: 100%;
+  border: var(--stroke) solid var(--fg);
+  background: transparent;
+  padding: 10px 12px;
+  font-family: var(--pixel);
+  font-size: 20px;
+  line-height: 27px;
+  letter-spacing: -0.6px;
+  border-radius: 0;
+}
+.field select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--fg) 50%), linear-gradient(135deg, var(--fg) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
+.field select option { background: var(--bg); color: var(--fg); }
+.field textarea { resize: vertical; min-height: 180px; }
+.field ::placeholder { color: var(--fg-dim); }
+
+.choice { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; font-size: 19px; line-height: 25px; cursor: pointer; }
+.choice input { accent-color: var(--fg); transform: translateY(2px); flex: none; }
+
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.flow__error { margin: 0 0 16px; font-size: 18px; border-left: 4px solid var(--fg); padding-left: 10px; }
+.flow__actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+/* ─────────────────────────────────────────────
+   Small screens: stack the columns, page scrolls normally
+   ───────────────────────────────────────────── */
+@media (max-width: 960px) {
+  :root { --gutter: 24px; --frame: 24px; }
+  .layout { display: block; height: auto; overflow: visible; }
+  .col { height: auto; }
+  .col--left { overflow: visible; padding-bottom: 40px; }
+  .col--right { padding: 0 var(--frame) var(--frame); }
+  .title { max-width: 100%; font-size: min(100px, 21cqi); }
+  .panel { max-width: none; }
+  .panel__title { font-size: 24px; white-space: normal; }
+  .feed { overflow: visible; }
+  .card__points { padding-left: 30px; font-size: 18px; line-height: 24px; }
+  .card__meta, .card__question { font-size: 20px; line-height: 24px; }
+  .card { padding: 12px 14px 20px; }
+  .panel__footer { position: sticky; bottom: 0; background: var(--bg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card { animation: rise 0.35s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Review desk — [ULEC AICS FINAL]</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="layout">
+    <!-- LEFT: intake + export -->
+    <aside class="col col--left">
+      <p class="eyebrow"><a href="index.html">← [ULEC AICS FINAL]</a></p>
+      <h1 class="admin-title">Review desk</h1>
+
+      <div class="preface__body">
+        <p>Nothing appears on the public site until it’s approved in your Google Sheet or added to <code>data/responses.js</code>. This page helps you proofread, theme and approve submissions, then gives you the updated file.</p>
+        <p>This page only works in your own browser and changes nothing online by itself, so it’s safe for it to be public.</p>
+      </div>
+
+      <section class="admin-block">
+        <h2 class="admin-h">01 Add manually</h2>
+        <p class="admin-note">Using the Google Sheet? Review there instead — this desk is for test submissions made while <code>sheetEndpoint</code> is empty. You can also paste a submission’s JSON here.</p>
+        <textarea id="paste-box" class="admin-input" rows="5" placeholder='{"id":"s-…","prompt":"…","response":"…"}'></textarea>
+        <p class="flow__error" id="paste-error" hidden></p>
+        <button type="button" class="btn btn--small" id="paste-add">Add to queue →</button>
+      </section>
+
+      <section class="admin-block">
+        <h2 class="admin-h">03 Publish</h2>
+        <p class="admin-note">After approving, download the file and replace <code>data/responses.js</code> in the project, then commit &amp; push / re-upload.</p>
+        <p><button type="button" class="btn btn--small" id="download">Download responses.js ↓</button></p>
+        <p><button type="button" class="btn btn--small btn--ghost" id="copy">Copy file contents</button></p>
+        <p class="admin-note" id="export-status"></p>
+      </section>
+    </aside>
+
+    <!-- RIGHT: queue + published -->
+    <main class="col col--right">
+      <div class="panel">
+        <header class="panel__header">
+          <h2 class="panel__title">✶ 02 Review queue <span id="queue-count"></span></h2>
+          <img class="panel__rule" src="assets/divider-line.svg" width="809" height="2" alt="" />
+          <nav class="themes" aria-label="View">
+            <button type="button" class="chip" data-view="queue" aria-pressed="true">Pending</button>
+            <button type="button" class="chip" data-view="published" aria-pressed="false">Published</button>
+          </nav>
+        </header>
+        <div class="feed" id="admin-feed"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="data/responses.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
