@@ -42,8 +42,9 @@
 
   /* ───────── published feed ───────── */
   const published = (window.PUBLISHED_RESPONSES || []).slice();
-  // Responses approved in admin.html on this browser, shown as a clearly-marked preview.
-  readJSON(LOCAL_PUBLISHED_KEY).forEach((r) => {
+  // Testing mode only: responses approved in admin.html on this browser, shown as a marked preview.
+  // Once the Sheet is connected it is the only source of approvals, so these are ignored.
+  if (!CONFIG.sheetEndpoint) readJSON(LOCAL_PUBLISHED_KEY).forEach((r) => {
     if (!published.some((p) => p.id === r.id)) published.push({ ...r, _preview: true });
   });
   const sortPublished = () => published.sort((a, b) => new Date(b.date) - new Date(a.date));
