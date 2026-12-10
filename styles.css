@@ -1,19 +1,17 @@
 /* ─────────────────────────────────────────────
    Fonts
-   The design uses PP Kyoto (Pangram Pangram) and Geist Pixel (Vercel).
-   Drop the licensed .woff2 files into /fonts with the names below.
-   Until then, Newsreader / VT323 from Google Fonts are used as fallbacks.
+   Geist Pixel loads from Google Fonts (see the <link> in index.html).
+   PP Kyoto (Pangram Pangram) loads from the .otf files in /fonts.
+   Newsreader from Google Fonts is the fallback if they fail to load.
    ───────────────────────────────────────────── */
 @font-face { font-family: "PP Kyoto"; font-weight: 200; font-display: swap;
-  src: local("PP Kyoto Thin"), url("fonts/PPKyoto-Thin.woff2") format("woff2"); }
+  src: local("PP Kyoto Thin"), url("fonts/PPKyoto-Thin.otf") format("opentype"); }
 @font-face { font-family: "PP Kyoto"; font-weight: 300; font-display: swap;
-  src: local("PP Kyoto Light"), url("fonts/PPKyoto-Light.woff2") format("woff2"); }
+  src: local("PP Kyoto Light"), url("fonts/PPKyoto-Light.otf") format("opentype"); }
 @font-face { font-family: "PP Kyoto"; font-weight: 500; font-display: swap;
-  src: local("PP Kyoto Medium"), url("fonts/PPKyoto-Medium.woff2") format("woff2"); }
+  src: local("PP Kyoto Medium"), url("fonts/PPKyoto-Medium.otf") format("opentype"); }
 @font-face { font-family: "PP Kyoto"; font-weight: 800; font-display: swap;
-  src: local("PP Kyoto Extrabold"), url("fonts/PPKyoto-Extrabold.woff2") format("woff2"); }
-@font-face { font-family: "Geist Pixel"; font-weight: 400; font-display: swap;
-  src: local("Geist Pixel"), local("GeistPixel-Regular"), url("fonts/GeistPixel-Regular.woff2") format("woff2"); }
+  src: local("PP Kyoto Extrabold"), url("fonts/PPKyoto-Extrabold.otf") format("opentype"); }
 
 /* ─────────────────────────────────────────────
    Tokens (from Figma)
@@ -25,7 +23,7 @@
   --stroke: 2px;
 
   --serif: "PP Kyoto", "Newsreader", Georgia, serif;
-  --pixel: "Geist Pixel", "VT323", ui-monospace, monospace;
+  --pixel: "Geist Pixel", ui-monospace, monospace;
 
   --gutter: 66px;      /* left column inset */
   --frame: 67px;       /* right panel top / right inset */
